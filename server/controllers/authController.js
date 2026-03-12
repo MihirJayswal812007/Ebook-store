@@ -1,4 +1,4 @@
-const User = require('../models/User');
+const { User } = require('../models');
 const jwt = require('jsonwebtoken');
 
 // Generate JWT
@@ -15,7 +15,7 @@ const registerUser = async (req, res) => {
     const { name, email, password } = req.body;
 
     try {
-        const userExists = await User.findOne({ email });
+        const userExists = await User.findOne({ where: { email } });
 
         if (userExists) {
             return res.status(400).json({ message: 'User already exists' });
@@ -29,11 +29,11 @@ const registerUser = async (req, res) => {
 
         if (user) {
             res.status(201).json({
-                _id: user._id,
+                _id: user.id,
                 name: user.name,
                 email: user.email,
                 role: user.role,
-                token: generateToken(user._id),
+                token: generateToken(user.id),
             });
         } else {
             res.status(400).json({ message: 'Invalid user data' });
@@ -50,15 +50,15 @@ const loginUser = async (req, res) => {
     const { email, password } = req.body;
 
     try {
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ where: { email } });
 
         if (user && (await user.matchPassword(password))) {
             res.json({
-                _id: user._id,
+                _id: user.id,
                 name: user.name,
                 email: user.email,
                 role: user.role,
-                token: generateToken(user._id),
+                token: generateToken(user.id),
             });
         } else {
             res.status(401).json({ message: 'Invalid email or password' });

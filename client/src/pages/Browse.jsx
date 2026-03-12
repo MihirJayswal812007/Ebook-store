@@ -20,7 +20,7 @@ const BookCardSkeleton = () => (
 
 const BookCard = ({ book }) => {
     const { addToCart, isInCart } = useCart();
-    const inCart = isInCart(book._id);
+    const inCart = isInCart(book.id);
     const cover = book.thumbnailUrl || book.coverImage || book.cover;
     const authorDisplay = book.authors?.[0] || book.author || 'Unknown';
     const rating = book.averageRating || book.rating || 4.0;
@@ -34,7 +34,7 @@ const BookCard = ({ book }) => {
             transition={{ duration: 0.3 }}
             className="glass-panel p-4 flex flex-col gap-3 group hover:border-primary/50 transition-colors relative"
         >
-            <Link to={`/book/${book._id}`} className="block relative aspect-[2/3] w-full rounded-xl overflow-hidden cursor-pointer">
+            <Link to={`/book/${book.id}`} className="block relative aspect-[2/3] w-full rounded-xl overflow-hidden cursor-pointer">
                 {cover ? (
                     <img src={cover} alt={book.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 rounded-xl border border-white/10" />
                 ) : (
@@ -62,7 +62,7 @@ const BookCard = ({ book }) => {
                     ${Number(book.price || 9.99).toFixed(2)}
                 </span>
                 <button
-                    onClick={() => addToCart({ ...book, _id: book._id || book.id })}
+                    onClick={() => addToCart({ ...book, id: book.id || book.id })}
                     title={inCart ? 'Already in cart' : 'Add to cart'}
                     className={`p-2 rounded-full flex items-center justify-center transition-all border ${inCart ? 'bg-primary/20 border-primary text-primary cursor-default' : 'bg-white/5 border-white/10 hover:bg-primary/20 hover:border-primary hover:text-white text-gray-400'}`}
                 >
@@ -147,7 +147,7 @@ const Browse = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 pb-12">
                     <AnimatePresence mode="popLayout">
                         {books.map((book) => (
-                            <BookCard key={book._id || book.id} book={book} />
+                            <BookCard key={book.id || book.id} book={book} />
                         ))}
                     </AnimatePresence>
                 </div>

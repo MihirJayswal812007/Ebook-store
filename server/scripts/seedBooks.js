@@ -1,11 +1,11 @@
 /**
  * Seed script: node scripts/seedBooks.js
  * Fetches books from Google Books API (if API key set) or uses
- * a rich curated static dataset as fallback, then inserts into MongoDB.
+ * a rich curated static dataset as fallback, then inserts into MySQL.
  */
 require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
-const mongoose = require('mongoose');
-const Book = require('../models/Book');
+const { sequelize, connectDB } = require('../config/db');
+const { Book } = require('../models');
 const { fetchBooksForCategory } = require('../services/googleBooksService');
 
 const CATEGORIES = [
@@ -18,7 +18,6 @@ const CATEGORIES = [
     { query: 'mystery thriller', label: 'Mystery' },
 ];
 
-// Rich curated static dataset — used when no Google Books API key is configured
 const STATIC_BOOKS = [
     { title: "The Silent Nebula", authors: ["Elena Vance"], category: "Sci-Fi", description: "In the year 3042, humanity has colonized the far reaches of the galaxy. But when a silent nebula starts swallowing star systems whole, one rogue captain must find the source before Earth is next.", thumbnailUrl: "https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?q=80&w=600", price: 14.99, averageRating: 4.8, pageCount: 342, publishedDate: "2021" },
     { title: "Algorithms of Power", authors: ["Dr. Aris Thorne"], category: "Technology", description: "A deep dive into how modern AI algorithms shape our society, politics, and daily lives. A must-read for anyone interested in the intersection of tech and humanity.", thumbnailUrl: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=600", price: 24.99, averageRating: 4.5, pageCount: 290, publishedDate: "2022" },
@@ -49,8 +48,8 @@ const STATIC_BOOKS = [
 
 async function seedBooks() {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
-        console.log('✅ Connected to MongoDB');
+        await connectDB();
+        console.log('✅ Connected to MySQL Database');
 
         let booksToInsert = [];
 
@@ -84,14 +83,23 @@ async function seedBooks() {
                     ? { googleBooksId: book.googleBooksId }
                     : { title: book.title, author: book.author };
 
-                await Book.findOneAndUpdate(filter, book, { upsert: true, new: true, setDefaultsOnInsert: true });
-                inserted++;
-            } catch {
-                skipped++;
+                const [instance, created] = await Book.findOrCreate({
+                    where: filter,
+                    defaults: book
+                });
+                
+                if (!created) {
+                    await instance.update(book);
+                    skipped++;
+                } else {
+                    inserted++;
+                }
+            } catch (err) {
+                console.error(err);
             }
         }
 
-        console.log(`\n🎉 Seed complete! ${inserted} books inserted/updated, ${skipped} skipped`);
+        console.log(`\n🎉 Seed complete! ${inserted} new books inserted, ${skipped} updated`);
         process.exit(0);
     } catch (err) {
         console.error('❌ Seed failed:', err.message);

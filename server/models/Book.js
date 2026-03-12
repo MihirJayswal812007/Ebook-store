@@ -1,71 +1,81 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const { sequelize } = require('../config/db');
 
-const bookSchema = new mongoose.Schema({
+const Book = sequelize.define('Book', {
+    id: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true
+    },
     googleBooksId: {
-        type: String,
+        type: DataTypes.STRING,
         unique: true,
-        sparse: true
+        allowNull: true
     },
     title: {
-        type: String,
-        required: [true, 'Please add a title']
+        type: DataTypes.STRING,
+        allowNull: false
     },
     authors: {
-        type: [String],
-        default: []
+        type: DataTypes.JSON, // Arrays of strings
+        defaultValue: []
     },
-    // backward-compat
     author: {
-        type: String,
+        type: DataTypes.STRING,
     },
     category: {
-        type: String,
-        default: 'General'
+        type: DataTypes.STRING,
+        defaultValue: 'General'
     },
     description: {
-        type: String,
-        default: ''
+        type: DataTypes.TEXT('long'), // Text might be long
     },
     price: {
-        type: Number,
-        default: () => parseFloat((Math.random() * 20 + 5).toFixed(2))
+        type: DataTypes.FLOAT,
+        defaultValue: 0
     },
     thumbnailUrl: {
-        type: String,
-        default: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=600'
+        type: DataTypes.STRING,
+        defaultValue: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=600'
     },
     coverImage: {
-        type: String,
+        type: DataTypes.STRING,
     },
     publishedDate: {
-        type: String,
-        default: ''
+        type: DataTypes.STRING,
+        defaultValue: ''
     },
     pageCount: {
-        type: Number,
-        default: 0
+        type: DataTypes.INTEGER,
+        defaultValue: 0
     },
     previewLink: {
-        type: String,
-        default: ''
+        type: DataTypes.STRING,
+        defaultValue: ''
     },
     averageRating: {
-        type: Number,
-        default: () => parseFloat((Math.random() * 1.5 + 3.5).toFixed(1))
+        type: DataTypes.FLOAT,
+        defaultValue: () => parseFloat((Math.random() * 1.5 + 3.5).toFixed(1))
     },
     rating: {
-        type: Number,
-        default: 0
+        type: DataTypes.INTEGER,
+        defaultValue: 0
     }
 }, {
-    timestamps: true
+    hooks: {
+        beforeCreate: (book) => {
+            if (!book.price) {
+                book.price = parseFloat((Math.random() * 20 + 5).toFixed(2));
+            }
+        }
+    }
 });
 
-// Virtual: unified cover for frontend
-bookSchema.virtual('cover').get(function () {
-    return this.thumbnailUrl || this.coverImage || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=600';
-});
+Book.prototype.toJSON = function () {
+    let values = Object.assign({}, this.get());
+    values._id = values.id;
+    values.cover = values.thumbnailUrl || values.coverImage || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=600';
+    return values;
+};
 
-bookSchema.set('toJSON', { virtuals: true });
-
-module.exports = mongoose.model('Book', bookSchema);
+module.exports = Book;

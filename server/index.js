@@ -1,7 +1,7 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
-const connectDB = require('./config/db');
+const { connectDB } = require('./config/db');
 
 // Connect Database
 connectDB();
@@ -14,7 +14,7 @@ app.use(express.json());
 
 // Basic Route for testing
 app.get('/', (req, res) => {
-    res.send('E-Book Store API is running...');
+    res.send('E-Book Store API is running (MySQL)...');
 });
 
 // Import Routes

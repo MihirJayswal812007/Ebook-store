@@ -1,4 +1,6 @@
-const Book = require('../models/Book');
+const { Book } = require('../models');
+const { Op } = require('sequelize');
+const { sequelize } = require('../config/db');
 
 // @desc    Get all books with filtering, search, and pagination
 // @route   GET /api/books
@@ -6,26 +8,30 @@ const Book = require('../models/Book');
 const getBooks = async (req, res) => {
     try {
         const { category, search, page = 1, limit = 20 } = req.query;
-        const query = {};
+        const where = {};
 
         if (category && category !== 'All') {
-            query.category = { $regex: category, $options: 'i' };
+            where.category = { [Op.like]: `%${category}%` };
         }
 
         if (search) {
-            query.$or = [
-                { title: { $regex: search, $options: 'i' } },
-                { authors: { $elemMatch: { $regex: search, $options: 'i' } } },
-                { author: { $regex: search, $options: 'i' } },
+            where[Op.or] = [
+                { title: { [Op.like]: `%${search}%` } },
+                { author: { [Op.like]: `%${search}%` } },
+                sequelize.where(
+                    sequelize.fn('JSON_EXTRACT', sequelize.col('authors'), '$'),
+                    { [Op.like]: `%${search}%` }
+                ) // Simple JSON text search
             ];
         }
 
         const skip = (parseInt(page) - 1) * parseInt(limit);
-        const total = await Book.countDocuments(query);
-        const books = await Book.find(query)
-            .sort({ averageRating: -1, createdAt: -1 })
-            .skip(skip)
-            .limit(parseInt(limit));
+        const { count: total, rows: books } = await Book.findAndCountAll({
+            where,
+            order: [['averageRating', 'DESC'], ['createdAt', 'DESC']],
+            offset: skip,
+            limit: parseInt(limit)
+        });
 
         res.json({
             success: true,
@@ -47,7 +53,7 @@ const getBooks = async (req, res) => {
 // @access  Public
 const getBook = async (req, res) => {
     try {
-        const book = await Book.findById(req.params.id);
+        const book = await Book.findByPk(req.params.id);
         if (!book) return res.status(404).json({ success: false, message: 'Book not found' });
         res.json({ success: true, data: book });
     } catch (err) {
@@ -72,8 +78,10 @@ const createBook = async (req, res) => {
 // @access  Private/Admin
 const updateBook = async (req, res) => {
     try {
-        const book = await Book.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+        const book = await Book.findByPk(req.params.id);
         if (!book) return res.status(404).json({ success: false, message: 'Book not found' });
+        
+        await book.update(req.body);
         res.json({ success: true, data: book });
     } catch (err) {
         res.status(400).json({ success: false, message: err.message });
@@ -85,8 +93,10 @@ const updateBook = async (req, res) => {
 // @access  Private/Admin
 const deleteBook = async (req, res) => {
     try {
-        const book = await Book.findByIdAndDelete(req.params.id);
+        const book = await Book.findByPk(req.params.id);
         if (!book) return res.status(404).json({ success: false, message: 'Book not found' });
+        
+        await book.destroy();
         res.json({ success: true, message: 'Book deleted' });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
@@ -98,8 +108,12 @@ const deleteBook = async (req, res) => {
 // @access  Public
 const getCategories = async (req, res) => {
     try {
-        const cats = await Book.distinct('category');
-        res.json({ success: true, data: ['All', ...cats.filter(Boolean).sort()] });
+        const cats = await Book.findAll({
+            attributes: [[sequelize.fn('DISTINCT', sequelize.col('category')), 'category']],
+            raw: true
+        });
+        const categories = cats.map(c => c.category).filter(Boolean).sort();
+        res.json({ success: true, data: ['All', ...categories] });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
     }

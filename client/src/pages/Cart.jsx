@@ -32,7 +32,7 @@ const Cart = () => {
                     <AnimatePresence>
                         {cartItems.map((item, i) => (
                             <motion.div
-                                key={item._id}
+                                key={item.id}
                                 layout
                                 initial={{ opacity: 0, x: -20 }}
                                 animate={{ opacity: 1, x: 0 }}
@@ -40,7 +40,7 @@ const Cart = () => {
                                 transition={{ duration: 0.3, delay: i * 0.05 }}
                                 className="glass-panel p-4 flex items-center gap-6"
                             >
-                                <Link to={`/book/${item._id}`} className="w-20 h-28 shrink-0 rounded-md overflow-hidden hover:scale-105 transition-transform">
+                                <Link to={`/book/${item.id}`} className="w-20 h-28 shrink-0 rounded-md overflow-hidden hover:scale-105 transition-transform">
                                     <img src={item.coverImage} className="w-full h-full object-cover" alt="cover" />
                                 </Link>
 
@@ -51,7 +51,7 @@ const Cart = () => {
                                 </div>
 
                                 <button
-                                    onClick={() => removeFromCart(item._id)}
+                                    onClick={() => removeFromCart(item.id)}
                                     className="p-3 bg-red-500/10 text-red-500 rounded-full hover:bg-red-500/20 hover:scale-110 transition-all flex-shrink-0"
                                     title="Remove from cart"
                                 >

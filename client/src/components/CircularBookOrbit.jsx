@@ -57,7 +57,7 @@ const CircularBookOrbit = ({ books = [] }) => {
 
                     return (
                         <motion.div
-                            key={book._id || i}
+                            key={book.id || i}
                             className="absolute"
                             style={{
                                 width: '100%',

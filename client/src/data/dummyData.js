@@ -1,6 +1,6 @@
 export const dummyBooks = [
     {
-        _id: "1",
+        id: "1",
         title: "The Silent Nebula",
         author: "Elena Vance",
         category: "Sci-Fi",
@@ -10,7 +10,7 @@ export const dummyBooks = [
         rating: 4.8,
     },
     {
-        _id: "2",
+        id: "2",
         title: "Algorithms of Power",
         author: "Dr. Aris Thorne",
         category: "Technology",
@@ -20,7 +20,7 @@ export const dummyBooks = [
         rating: 4.5,
     },
     {
-        _id: "3",
+        id: "3",
         title: "Echoes of the Crown",
         author: "Seraphina Locke",
         category: "Fantasy",
@@ -30,7 +30,7 @@ export const dummyBooks = [
         rating: 4.9,
     },
     {
-        _id: "4",
+        id: "4",
         title: "Mindful Leading",
         author: "James Clear",
         category: "Business",
@@ -40,7 +40,7 @@ export const dummyBooks = [
         rating: 4.3,
     },
     {
-        _id: "5",
+        id: "5",
         title: "Quantum Paradox",
         author: "Isaac Asimov Jr.",
         category: "Sci-Fi",
@@ -50,7 +50,7 @@ export const dummyBooks = [
         rating: 4.7,
     },
     {
-        _id: "6",
+        id: "6",
         title: "The Art of Simplicity",
         author: "Marie Kondo",
         category: "Self Help",

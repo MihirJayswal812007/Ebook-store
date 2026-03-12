@@ -73,7 +73,7 @@ export const useBook = (id) => {
             })
             .catch(() => {
                 // Fallback: try to find in dummy data
-                const found = dummyBooks.find(b => b._id === id);
+                const found = dummyBooks.find(b => b.id === id);
                 setBook(found || dummyBooks[0]);
             })
             .finally(() => setLoading(false));

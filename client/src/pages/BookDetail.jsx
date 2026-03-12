@@ -31,13 +31,13 @@ const BookDetail = () => {
         </div>
     );
 
-    const inCart = isInCart(book._id || book.id);
+    const inCart = isInCart(book.id || book.id);
     const cover = book.thumbnailUrl || book.coverImage || book.cover;
     const authorDisplay = book.authors?.join(', ') || book.author || 'Unknown';
     const rating = book.averageRating || book.rating || 4.0;
-    const suggested = suggestedBooks.filter(b => (b._id || b.id) !== (book._id || book.id)).slice(0, 3);
+    const suggested = suggestedBooks.filter(b => (b.id || b.id) !== (book.id || book.id)).slice(0, 3);
 
-    const handleAddToCart = () => addToCart({ ...book, _id: book._id || book.id });
+    const handleAddToCart = () => addToCart({ ...book, id: book.id || book.id });
 
     return (
         <div className="min-h-[80vh] flex flex-col gap-8">
@@ -110,14 +110,14 @@ const BookDetail = () => {
                         <div className="flex gap-3 w-full sm:w-auto">
                             {inCart && (
                                 <Link
-                                    to={`/read/${book._id || book.id}`}
+                                    to={`/read/${book.id || book.id}`}
                                     className="flex-1 sm:flex-none px-5 py-4 glass-panel border border-primary/40 text-primary hover:bg-primary/10 transition-colors flex items-center justify-center gap-2 rounded-full font-medium"
                                 >
                                     <BookMarked className="w-5 h-5" /> Read
                                 </Link>
                             )}
                             <button
-                                onClick={() => addToCart({ ...book, _id: book._id || book.id })}
+                                onClick={() => addToCart({ ...book, id: book.id || book.id })}
                                 disabled={inCart}
                                 title="Add to Cart"
                                 className="p-4 glass-panel border border-white/10 hover:bg-white/10 transition-colors flex items-center justify-center text-white disabled:opacity-40 rounded-xl"
@@ -155,7 +155,7 @@ const BookDetail = () => {
                         {suggested.map(b => {
                             const bCover = b.thumbnailUrl || b.coverImage || b.cover;
                             return (
-                                <Link key={b._id || b.id} to={`/book/${b._id || b.id}`} className="group glass-panel p-4 flex gap-4 items-center hover:border-primary/40 transition-colors">
+                                <Link key={b.id || b.id} to={`/book/${b.id || b.id}`} className="group glass-panel p-4 flex gap-4 items-center hover:border-primary/40 transition-colors">
                                     <div className="w-14 h-20 shrink-0 rounded-lg overflow-hidden">
                                         {bCover ? <img src={bCover} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={b.title} /> : <div className="w-full h-full bg-gradient-to-br from-primary/30 to-accent/30 rounded-lg" />}
                                     </div>

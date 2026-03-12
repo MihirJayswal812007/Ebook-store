@@ -95,7 +95,7 @@ const Dashboard = () => {
                 </h2>
 
                 <div className="glass-panel p-6 flex flex-col md:flex-row gap-6 items-center">
-                    <Link to={`/book/${readingBook?._id}`} className="w-24 h-36 rounded-lg overflow-hidden shrink-0 hover:scale-105 transition-transform">
+                    <Link to={`/book/${readingBook?.id}`} className="w-24 h-36 rounded-lg overflow-hidden shrink-0 hover:scale-105 transition-transform">
                         <img src={readingBook?.thumbnailUrl || readingBook?.coverImage || readingBook?.cover} className="w-full h-full object-cover" alt="cover" />
                     </Link>
 
@@ -114,7 +114,7 @@ const Dashboard = () => {
                         <p className="text-sm text-gray-500 mt-2">Chapter 12: The Hidden Truth</p>
                     </div>
 
-                    <Link to={`/read/${readingBook._id}`} className="w-full md:w-auto glass-button-primary px-8 py-3">
+                    <Link to={`/read/${readingBook.id}`} className="w-full md:w-auto glass-button-primary px-8 py-3">
                         Continue Reading
                     </Link>
                 </div>
@@ -132,7 +132,7 @@ const Dashboard = () => {
 
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
                     {purchasedBooks.map((book, i) => (
-                        <Link key={book._id || i} to={`/book/${book._id}`} className="group">
+                        <Link key={book.id || i} to={`/book/${book.id}`} className="group">
                             <div className="relative aspect-[2/3] w-full rounded-xl overflow-hidden mb-3">
                                 <img src={book?.thumbnailUrl || book?.coverImage || book?.cover} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={book.title} />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">

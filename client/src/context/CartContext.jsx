@@ -17,7 +17,7 @@ export const CartProvider = ({ children }) => {
 
     const addToCart = (book) => {
         setCartItems(prev => {
-            if (prev.find(item => item._id === book._id)) return prev; // prevent duplicates
+            if (prev.find(item => item.id === book.id)) return prev; // prevent duplicates
             const next = [...prev, book];
             localStorage.setItem('ebook_cart', JSON.stringify(next));
             return next;
@@ -26,13 +26,13 @@ export const CartProvider = ({ children }) => {
 
     const removeFromCart = (bookId) => {
         setCartItems(prev => {
-            const next = prev.filter(item => item._id !== bookId);
+            const next = prev.filter(item => item.id !== bookId);
             localStorage.setItem('ebook_cart', JSON.stringify(next));
             return next;
         });
     };
 
-    const isInCart = (bookId) => cartItems.some(item => item._id === bookId);
+    const isInCart = (bookId) => cartItems.some(item => item.id === bookId);
 
     const total = cartItems.reduce((acc, item) => acc + item.price, 0).toFixed(2);
 
